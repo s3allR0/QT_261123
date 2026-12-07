@@ -42,6 +42,12 @@ MainWindow::MainWindow(QWidget *parent)
     openAction->setShortcut(QKeySequence::Open);
     openAction->setStatusTip(tr("開啟影像"));
 
+    closeAction = new QAction(style()->standardIcon(QStyle::SP_DialogCloseButton),
+                              tr("Close Image"), this);
+    closeAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+W")));
+    closeAction->setStatusTip(tr("關閉目前影像"));
+    closeAction->setEnabled(false);
+
     auto *saveAction = new QAction(QIcon(QStringLiteral(":/images/save.png")),
                                    tr("Save"), this);
     saveAction->setShortcut(QKeySequence::Save);
@@ -58,12 +64,14 @@ MainWindow::MainWindow(QWidget *parent)
 
     auto *fileMenu = ui->menubar->addMenu(tr("&File"));
     fileMenu->addAction(openAction);
+    fileMenu->addAction(closeAction);
     fileMenu->addAction(saveAction);
     fileMenu->addAction(saveAsAction);
     fileMenu->addSeparator();
     fileMenu->addAction(exitAction);
     connect(exitAction, &QAction::triggered, this, &QWidget::close);
     connect(openAction, &QAction::triggered, this, &MainWindow::openImage);
+    connect(closeAction, &QAction::triggered, this, &MainWindow::closeImage);
     connect(saveAction, &QAction::triggered, this, &MainWindow::saveImage);
     connect(saveAsAction, &QAction::triggered, this, &MainWindow::saveImageAs);
 
@@ -143,7 +151,7 @@ void MainWindow::openImage()
 {
     const QString filePath = QFileDialog::getOpenFileName(
         this, tr("Open Image"), QString(),
-        tr("Images (*.png *.jpg *.jpeg *.bmp *.gif *.tif *.tiff)"));
+        tr("Images (*.png *.jpg *.jpeg *.bmp)"));
     if (filePath.isEmpty()) {
         return;
     }
@@ -158,9 +166,24 @@ void MainWindow::openImage()
 
     currentImage = loadedImage;
     currentImagePath = filePath;
+    closeAction->setEnabled(true);
     imageLabel->setText(QString());
     updateImagePreview();
     statusBar()->showMessage(tr("已載入：%1").arg(filePath), 5000);
+}
+
+void MainWindow::closeImage()
+{
+    if (currentImage.isNull()) {
+        return;
+    }
+
+    currentImage = QImage();
+    currentImagePath.clear();
+    imageLabel->clear();
+    imageLabel->setText(tr("請從 File > Open Image... 載入影像"));
+    closeAction->setEnabled(false);
+    statusBar()->showMessage(tr("已關閉影像"), 3000);
 }
 
 void MainWindow::resizeEvent(QResizeEvent *event)
