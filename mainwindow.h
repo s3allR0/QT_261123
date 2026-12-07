@@ -5,6 +5,7 @@
 #include <QImage>
 #include <QString>
 
+class QAction;
 class QLabel;
 class QResizeEvent;
 
@@ -25,12 +26,14 @@ protected:
 
 private:
     void openImage();
+    void closeImage();
     void saveImage();
     void saveImageAs();
     void updateImagePreview();
 
     Ui::MainWindow *ui;
     QLabel *imageLabel;
+    QAction *closeAction;
     QImage currentImage;
     QString currentImagePath;
 };
