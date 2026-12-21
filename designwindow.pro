@@ -8,17 +8,19 @@ CONFIG += c++17
 
 SOURCES += \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    imageprocessor.cpp \
+    histogramwindow.cpp
 
 HEADERS += \
-    mainwindow.h
+    mainwindow.h \
+    imageprocessor.h \
+    histogramwindow.h
+
+FORMS += \
+    ui_mainwindow.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
-
-FORMS +=
-
-RESOURCES += \
-    images/designwindow.qrc
